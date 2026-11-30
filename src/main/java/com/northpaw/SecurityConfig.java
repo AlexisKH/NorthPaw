@@ -37,7 +37,10 @@ public class SecurityConfig {
             )
 
             .logout(logout -> logout
-                .logoutSuccessUrl("/?logout")
+    .           logoutUrl("/logout")
+                .logoutSuccessUrl("/")
+                .invalidateHttpSession(true)
+                .deleteCookies("JSESSIONID")
                 .permitAll()
             );
 

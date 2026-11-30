@@ -12,7 +12,10 @@ public interface ItemVariantRepository extends JpaRepository<ItemVariant, Long> 
 
     boolean existsByBarcode(String barcode);
 
-   
+    boolean existsBySkuAndIdNot(String sku, Long id);
+
+    boolean existsByBarcodeAndIdNot(String barcode, Long id);
+
     @Query("SELECT v FROM ItemVariant v WHERE (:brandId IS NULL OR v.item.brand.id = :brandId) "
          + "AND (:petTypeId IS NULL OR v.item.petType.id = :petTypeId) "
          + "AND (:q IS NULL OR LOWER(v.item.name) LIKE :q OR LOWER(v.sku) LIKE :q "
