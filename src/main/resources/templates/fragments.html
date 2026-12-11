@@ -1,107 +1,55 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
-
 <head th:fragment="head(title)">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="${title} + ' - NorthPaw'">NorthPaw</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <style>
-    .admin-bar {
-      background-color: #7a1f1f;
-    }
-
-    .admin-banner {
-      border-left: 6px solid #7a1f1f;
-    }
-  </style>
 </head>
-
 <body>
-  <!-- Public nav-->
-  <header th:fragment="nav">
-    <nav class="navbar navbar-expand-md navbar-dark bg-dark">
-      <div class="container">
-        <a class="navbar-brand" th:href="@{/}">NorthPaw Distributors</a>
+<header th:fragment="nav">
+  <nav class="navbar navbar-expand-md navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand" th:href="@{/}">NorthPaw Distributors</a>
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
-          <span class="navbar-toggler-icon"></span>
-        </button>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
 
-        <div class="collapse navbar-collapse" id="menu">
-          <form class="d-flex flex-grow-1 my-2 my-md-0 mx-md-3" role="search" method="get" th:action="@{/products}">
-            <input class="form-control me-2" type="search" name="q" placeholder="Search by product, brand or SKU"
-              aria-label="Search">
-            <button class="btn btn-outline-light" type="submit">Search</button>
-          </form>
+      <div class="collapse navbar-collapse" id="menu">
+        <form class="d-flex flex-grow-1 my-2 my-md-0 mx-md-3" role="search" method="get" th:action="@{/products}">
+          <input class="form-control me-2" type="search" name="q" placeholder="Search by product, brand or SKU" aria-label="Search">
+          <button class="btn btn-outline-light" type="submit">Search</button>
+        </form>
 
-          <ul class="navbar-nav ms-auto align-items-md-center">
-            <li class="nav-item"><a class="nav-link" th:href="@{/}">Home</a></li>
-            <li class="nav-item"><a class="nav-link" th:href="@{/about}">About</a></li>
-            <li class="nav-item"><a class="nav-link" th:href="@{/centres}">Distribution Centres</a></li>
+        <ul class="navbar-nav ms-auto align-items-md-center">
+          <li class="nav-item"><a class="nav-link" th:href="@{/}">Home</a></li>
+          <li class="nav-item"><a class="nav-link" th:href="@{/about}">About</a></li>
+          <li class="nav-item"><a class="nav-link" th:href="@{/centres}">Distribution Centres</a></li>
+          <li class="nav-item"><a class="nav-link" th:href="@{/products}">Products</a></li>
+          <li class="nav-item"><a class="nav-link" th:href="@{/products/new}">Add Product</a></li>
 
-            <li class="nav-item" th:if="${#authorization.expression('isAuthenticated()')}">
-              <a class="nav-link" th:href="@{/products}">Products</a>
-            </li>
-            <li class="nav-item" th:if="${#authorization.expression('hasAnyRole(''ADMIN'',''STAFF'')')}">
-              <a class="nav-link" th:href="@{/products/new}">Add Product</a>
-            </li>
-            <li class="nav-item ms-md-2" th:if="${#authorization.expression('hasRole(''ADMIN'')')}">
-              <a class="btn btn-warning btn-sm" th:href="@{/admin}">Admin</a>
-            </li>
+          <li class="nav-item" th:if="${#authorization.expression('isAnonymous()')}">
+            <a class="nav-link" th:href="@{/login}">Login</a>
+          </li>
+          <li class="nav-item ms-md-2" th:if="${#authorization.expression('isAnonymous()')}">
+            <a class="btn btn-outline-light" th:href="@{/register}">Register</a>
+          </li>
 
-            <li class="nav-item" th:if="${#authorization.expression('isAnonymous()')}">
-              <a class="nav-link" th:href="@{/login}">Login</a>
-            </li>
-            <li class="nav-item ms-md-2" th:if="${#authorization.expression('isAnonymous()')}">
-              <a class="btn btn-outline-light" th:href="@{/register}">Register</a>
-            </li>
-
-            <li class="nav-item ms-md-2" th:if="${#authorization.expression('isAuthenticated()')}">
-              <form th:action="@{/logout}" method="post">
-                <button class="btn btn-danger mt-2 mt-md-0" type="submit">Logout</button>
-              </form>
-            </li>
-          </ul>
-        </div>
+          <li class="nav-item ms-md-2" th:if="${#authorization.expression('isAuthenticated()')}">
+            <form th:action="@{/logout}" method="post">
+              <button class="btn btn-danger mt-2 mt-md-0" type="submit">Logout</button>
+            </form>
+          </li>
+        </ul>
       </div>
-    </nav>
-  </header>
+    </div>
+  </nav>
+</header>
 
-  <!-- Admin nav -->>
-  <header th:fragment="adminNav">
-    <nav class="navbar navbar-expand-md navbar-dark admin-bar">
-      <div class="container">
-        <a class="navbar-brand" th:href="@{/admin}">NorthPaw Admin <span class="badge text-bg-light text-danger">ADMIN
-            AREA</span></a>
-
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminMenu">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse" id="adminMenu">
-          <ul class="navbar-nav ms-auto align-items-md-center">
-            <li class="nav-item"><a class="nav-link" th:href="@{/admin}">Products</a></li>
-            <li class="nav-item"><a class="nav-link" th:href="@{/admin/users}">Users</a></li>
-            <li class="nav-item"><a class="nav-link" th:href="@{/}">View site</a></li>
-            <li class="nav-item ms-md-3">
-              <span class="navbar-text" th:text="${#authentication.name}">admin</span>
-            </li>
-            <li class="nav-item ms-md-2">
-              <form th:action="@{/logout}" method="post">
-                <button class="btn btn-dark btn-sm mt-2 mt-md-0" type="submit">Logout</button>
-              </form>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </nav>
-  </header>
-
-  <footer th:fragment="footer" class="text-center text-muted py-4 mt-5 border-top">
-    <small>NorthPaw Distributors</small>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  </footer>
+<footer th:fragment="footer" class="text-center text-muted py-4 mt-5 border-top">
+  <small>NorthPaw Distributors</small>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</footer>
 </body>
-
 </html>

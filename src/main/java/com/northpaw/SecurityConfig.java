@@ -13,35 +13,36 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         http
-                .authorizeHttpRequests(auth -> auth
-                        // Admin only
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
+            .authorizeHttpRequests(auth -> auth
 
-                        // Admin and staff
-                        .requestMatchers(HttpMethod.GET, "/products/new").hasAnyRole("ADMIN", "STAFF")
-                        .requestMatchers(HttpMethod.POST, "/products").hasAnyRole("ADMIN", "STAFF")
+                .requestMatchers("/admin/**").hasRole("ADMIN")
 
-                        // Public
-                        .requestMatchers("/", "/about", "/centres", "/login", "/register", "/error").permitAll()
+                .requestMatchers(HttpMethod.GET, "/products/new").hasAnyRole("ADMIN", "STAFF")
+                .requestMatchers(HttpMethod.POST, "/products").hasAnyRole("ADMIN", "STAFF")
 
-                        // Logged in
-                        .requestMatchers("/products", "/products/**").hasAnyRole("ADMIN", "STAFF", "CUSTOMER")
+                .requestMatchers("/", "/about", "/centres", "/products").permitAll()
+                .requestMatchers(HttpMethod.GET, "/products/*").permitAll()
+                .requestMatchers("/login", "/register").permitAll()
+                .requestMatchers(HttpMethod.POST, "/register").permitAll()
 
-                        .anyRequest().authenticated())
+                .anyRequest().authenticated()
+            )
 
-                .formLogin(form -> form
-                        .loginPage("/login")
-                        .loginProcessingUrl("/login")
-                        .defaultSuccessUrl("/", true)
-                        .failureUrl("/login?error")
-                        .permitAll())
+            .formLogin(form -> form
+                .loginPage("/login")
+                .loginProcessingUrl("/login")
+                .defaultSuccessUrl("/", true)
+                .failureUrl("/login?error")
+                .permitAll()
+            )
 
-                .logout(logout -> logout
-                        .logoutUrl("/logout")
-                        .logoutSuccessUrl("/")
-                        .invalidateHttpSession(true)
-                        .deleteCookies("JSESSIONID")
-                        .permitAll());
+            .logout(logout -> logout
+    .           logoutUrl("/logout")
+                .logoutSuccessUrl("/")
+                .invalidateHttpSession(true)
+                .deleteCookies("JSESSIONID")
+                .permitAll()
+            );
 
         return http.build();
     }
