@@ -18,34 +18,36 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AdminController {
 
     private final ItemVariantRepository variantRepo;
-    private final ItemRepository itemRepo;
     private final BrandRepository brandRepo;
     private final CategoryRepository categoryRepo;
     private final PetTypeRepository petTypeRepo;
     private final DistributionCentreRepository dcRepo;
     private final InventoryRepository inventoryRepo;
+    private final ProductService productService;
+    private final StockSync stockSync;
 
-    public AdminController(ItemVariantRepository variantRepo,
-                           ItemRepository itemRepo,
-                           BrandRepository brandRepo,
-                           CategoryRepository categoryRepo,
-                           PetTypeRepository petTypeRepo,
-                           DistributionCentreRepository dcRepo,
-                           InventoryRepository inventoryRepo) {
-
+    public AdminController(ItemVariantRepository variantRepo, BrandRepository brandRepo,
+            CategoryRepository categoryRepo, PetTypeRepository petTypeRepo,
+            DistributionCentreRepository dcRepo, InventoryRepository inventoryRepo,
+            ProductService productService, StockSync stockSync) {
         this.variantRepo = variantRepo;
-        this.itemRepo = itemRepo;
         this.brandRepo = brandRepo;
         this.categoryRepo = categoryRepo;
         this.petTypeRepo = petTypeRepo;
         this.dcRepo = dcRepo;
         this.inventoryRepo = inventoryRepo;
+        this.productService = productService;
+        this.stockSync = stockSync;
     }
 
-    // Admin dashboard
+    // Admin dashboard: searchable and paged
     @GetMapping
-    public String dashboard(Model model) {
-        model.addAttribute("variants", variantRepo.findAll());
+    public String dashboard(@RequestParam(required = false) String q,
+            @RequestParam(defaultValue = "0") int page, Model model) {
+        var variants = variantRepo.search(Search.pattern(q), null, null,
+                PageRequest.of(Math.max(page, 0), 10, Sort.by("item.name").and(Sort.by("id"))));
+        model.addAttribute("variants", variants);
+        model.addAttribute("q", q);
         model.addAttribute("productCount", variantRepo.count());
         return "admin";
     }
@@ -57,7 +59,7 @@ public class AdminController {
         ItemVariant variant = variantRepo.findById(id).orElse(null);
 
         if (variant == null) {
-            return "redirect:/admin";
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 
         ProductForm form = new ProductForm();
@@ -90,143 +92,53 @@ public class AdminController {
 
     // Save edited product
     @PostMapping("/products/edit/{id}")
-    @Transactional
     public String updateProduct(@PathVariable Long id,
-                                @Valid @ModelAttribute("productForm") ProductForm form,
-                                BindingResult result,
-                                Model model,
-                                RedirectAttributes redirect) {
-
+            @Valid @ModelAttribute("productForm") ProductForm form,
+            BindingResult result,
+            Model model,
+            RedirectAttributes redirect) {
         ItemVariant variant = variantRepo.findById(id).orElse(null);
-
         if (variant == null) {
+            redirect.addFlashAttribute("warning", "That product no longer exists.");
             return "redirect:/admin";
         }
-
-        Brand brand = brandRepo.findById(form.getBrandId()).orElse(null);
-        Category category = categoryRepo.findById(form.getCategoryId()).orElse(null);
-        PetType petType = petTypeRepo.findById(form.getPetTypeId()).orElse(null);
-
-        if (brand == null) {
-            result.rejectValue("brandId", "invalid", "Please choose a valid brand.");
-        }
-
-        if (category == null) {
-            result.rejectValue("categoryId", "invalid", "Please choose a valid category.");
-        }
-
-        if (petType == null) {
-            result.rejectValue("petTypeId", "invalid", "Please choose a valid pet type.");
-        }
-
-        if (form.getSku() != null &&
-                variantRepo.existsBySkuAndIdNot(form.getSku(), id)) {
-            result.rejectValue("sku", "duplicate", "That SKU is already in use.");
-        }
-
-        if (form.getBarcode() != null &&
-                variantRepo.existsByBarcodeAndIdNot(form.getBarcode(), id)) {
-            result.rejectValue("barcode", "duplicate", "That barcode is already in use.");
-        }
-
-        List<DistributionCentre> selectedCentres = new ArrayList<>();
-
-        if (form.getDcIds() != null) {
-            for (Long dcId : new LinkedHashSet<>(form.getDcIds())) {
-                DistributionCentre dc = dcRepo.findById(dcId).orElse(null);
-
-                if (dc == null) {
-                    result.rejectValue("dcIds", "invalid",
-                            "Please choose valid distribution centres.");
-                    break;
-                }
-
-                selectedCentres.add(dc);
-            }
-        }
-
+        productService.validate(form, result, id);
         if (result.hasErrors()) {
             model.addAttribute("variantId", id);
             addDropdownLists(model);
             return "admin-edit";
         }
 
-        // Update the main item information
-        Item item = variant.getItem();
-
-        item.setName(form.getName().trim());
-        item.setDescription(form.getDescription());
-        item.setBrand(brand);
-        item.setCategory(category);
-        item.setPetType(petType);
-
-        itemRepo.save(item);
-
-        // Update the variant information
-        variant.setSku(form.getSku().trim());
-        variant.setSize(form.getSize().trim());
-        variant.setFlavour(form.getFlavour());
-        variant.setBarcode(form.getBarcode());
-        variant.setUnitPrice(form.getUnitPrice());
-
-        variantRepo.save(variant);
-
-        // Update the selected distribution centres.
-        // Existing inventory quantities are preserved.
-        List<Inventory> existingInventory =
-                inventoryRepo.findByVariantId(id);
-
-        for (Inventory inventory : existingInventory) {
-            boolean stillSelected = selectedCentres.stream()
-                    .anyMatch(dc -> dc.getId().equals(inventory.getDc().getId()));
-
-            if (!stillSelected) {
-                inventoryRepo.delete(inventory);
-            }
-        }
-
-        for (DistributionCentre dc : selectedCentres) {
-            boolean alreadyExists = existingInventory.stream()
-                    .anyMatch(inventory ->
-                            inventory.getDc().getId().equals(dc.getId()));
-
-            if (!alreadyExists) {
-                Inventory inventory = new Inventory();
-                inventory.setVariant(variant);
-                inventory.setDc(dc);
-                inventory.setQuantityOnHand(0);
-                inventoryRepo.save(inventory);
-            }
-        }
+        String oldSku = variant.getSku();
+        ItemVariant saved = productService.update(id, form);
+        boolean synced = stockSync.updated(oldSku, saved)
+                && stockSync.refreshed(variantRepo.findByItemId(saved.getItem().getId()));
 
         redirect.addFlashAttribute("success", "Product updated successfully!");
-
+        if (!synced)
+            warnUnsynced(redirect);
         return "redirect:/admin";
     }
 
     // Delete a product variant and its inventory records
     @PostMapping("/products/delete/{id}")
-    @Transactional
-    public String deleteProduct(@PathVariable Long id,
-                                RedirectAttributes redirect) {
-
+    public String deleteProduct(@PathVariable Long id, RedirectAttributes redirect) {
         ItemVariant variant = variantRepo.findById(id).orElse(null);
-
         if (variant == null) {
+            redirect.addFlashAttribute("warning", "That product no longer exists.");
             return "redirect:/admin";
         }
-
-        List<Inventory> inventory =
-                inventoryRepo.findByVariantId(id);
-
-        inventoryRepo.deleteAll(inventory);
-        variantRepo.delete(variant);
-
-        // Keep the parent Item record so other variants can continue using it.
-
+        String sku = variant.getSku();
+        productService.delete(variant);
         redirect.addFlashAttribute("success", "Product variant deleted successfully!");
-
+        if (!stockSync.deleted(sku))
+            warnUnsynced(redirect);
         return "redirect:/admin";
+    }
+
+    private void warnUnsynced(RedirectAttributes redirect) {
+        redirect.addFlashAttribute("warning",
+                "The inventory service could not be updated. Use Sync on the Inventory page when it is back.");
     }
 
     private void addDropdownLists(Model model) {

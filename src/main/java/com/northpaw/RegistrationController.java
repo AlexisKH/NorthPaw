@@ -25,9 +25,9 @@ public class RegistrationController {
 
     @PostMapping("/register")
     public String register(@RequestParam String username,
-                           @RequestParam String password,
-                           @RequestParam String confirmPassword,
-                           Model model) {
+            @RequestParam String password,
+            @RequestParam String confirmPassword,
+            Model model) {
 
         username = username.trim();
 

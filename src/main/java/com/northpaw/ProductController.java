@@ -1,15 +1,14 @@
 package com.northpaw;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import jakarta.validation.Valid;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -21,19 +20,21 @@ public class ProductController {
     private final BrandRepository brandRepo;
     private final CategoryRepository categoryRepo;
     private final PetTypeRepository petTypeRepo;
-    private final ItemRepository itemRepo;
     private final ItemVariantRepository variantRepo;
     private final DistributionCentreRepository dcRepo;
     private final InventoryRepository inventoryRepo;
+    private final ProductService productService;
+    private final StockSync stockSync;
 
     public ProductController(BrandRepository brandRepo, CategoryRepository categoryRepo,
-                             PetTypeRepository petTypeRepo, ItemRepository itemRepo,
-                             ItemVariantRepository variantRepo, DistributionCentreRepository dcRepo,
-                             InventoryRepository inventoryRepo) {
+            PetTypeRepository petTypeRepo, ItemVariantRepository variantRepo, DistributionCentreRepository dcRepo,
+            InventoryRepository inventoryRepo,
+            ProductService productService, StockSync stockSync) {
+        this.productService = productService;
+        this.stockSync = stockSync;
         this.brandRepo = brandRepo;
         this.categoryRepo = categoryRepo;
         this.petTypeRepo = petTypeRepo;
-        this.itemRepo = itemRepo;
         this.variantRepo = variantRepo;
         this.dcRepo = dcRepo;
         this.inventoryRepo = inventoryRepo;
@@ -67,24 +68,32 @@ public class ProductController {
 
     @GetMapping("/products")
     public String list(@RequestParam(required = false) String q,
-                       @RequestParam(required = false) Long brandId,
-                       @RequestParam(required = false) Long petTypeId,
-                       @RequestParam(defaultValue = "newest") String sort,
-                       @RequestParam(defaultValue = "desc") String dir,
-                       @RequestParam(defaultValue = "0") int page,
-                       Model model) {
+            @RequestParam(required = false) Long brandId,
+            @RequestParam(required = false) Long petTypeId,
+            @RequestParam(defaultValue = "newest") String sort,
+            @RequestParam(defaultValue = "desc") String dir,
+            @RequestParam(defaultValue = "0") int page,
+            Model model) {
 
-        
         String sortField = "createdAt";
-        if (sort.equals("name")) sortField = "item.name";
-        if (sort.equals("price")) sortField = "unitPrice";
+        if (sort.equals("name"))
+            sortField = "item.name";
+        if (sort.equals("price"))
+            sortField = "unitPrice";
         Sort.Direction direction = dir.equals("asc") ? Sort.Direction.ASC : Sort.Direction.DESC;
 
-        Pageable pageable = PageRequest.of(page, 5, Sort.by(direction, sortField).and(Sort.by("id")));
+        Pageable pageable = PageRequest.of(Math.max(page, 0), 5, Sort.by(direction, sortField).and(Sort.by("id")));
         // search text: ignore blanks, otherwise match anywhere in name, brand or SKU
         String text = (q == null || q.isBlank()) ? null : q.trim();
-        String pattern = (text == null) ? null : "%" + text.toLowerCase() + "%";
+        String pattern = Search.pattern(text);
         Page<ItemVariant> variants = variantRepo.search(pattern, brandId, petTypeId, pageable);
+
+        // a page number past the end (for example an old bookmark) goes to the last
+        // page
+        if (variants.getTotalPages() > 0 && page >= variants.getTotalPages()) {
+            variants = variantRepo.search(pattern, brandId, petTypeId,
+                    pageable.withPage(variants.getTotalPages() - 1));
+        }
 
         model.addAttribute("variants", variants);
         model.addAttribute("brands", brandRepo.findAllByOrderByNameAsc());
@@ -107,71 +116,20 @@ public class ProductController {
     }
 
     @PostMapping("/products")
-    @Transactional
     public String saveProduct(@Valid @ModelAttribute("productForm") ProductForm form,
-                              BindingResult result, Model model, RedirectAttributes redirect) {
-
-        Brand brand = form.getBrandId() == null ? null : brandRepo.findById(form.getBrandId()).orElse(null);
-        if (form.getBrandId() != null && brand == null)
-            result.rejectValue("brandId", "invalid", "Please choose a brand from the list.");
-
-        Category category = form.getCategoryId() == null ? null : categoryRepo.findById(form.getCategoryId()).orElse(null);
-        if (form.getCategoryId() != null && category == null)
-            result.rejectValue("categoryId", "invalid", "Please choose a category from the list.");
-
-        PetType petType = form.getPetTypeId() == null ? null : petTypeRepo.findById(form.getPetTypeId()).orElse(null);
-        if (form.getPetTypeId() != null && petType == null)
-            result.rejectValue("petTypeId", "invalid", "Please choose a pet type from the list.");
-
-        
-        List<DistributionCentre> carriers = new ArrayList<>();
-        if (form.getDcIds() != null) {
-            for (Long dcId : new LinkedHashSet<>(form.getDcIds())) {
-                DistributionCentre dc = dcRepo.findById(dcId).orElse(null);
-                if (dc == null) {
-                    result.rejectValue("dcIds", "invalid", "Please choose distribution centres from the list.");
-                    break;
-                }
-                carriers.add(dc);
-            }
-        }
-
-        if (form.getSku() != null && variantRepo.existsBySku(form.getSku()))
-            result.rejectValue("sku", "duplicate", "That SKU is already in use.");
-        if (form.getBarcode() != null && variantRepo.existsByBarcode(form.getBarcode()))
-            result.rejectValue("barcode", "duplicate", "That barcode is already in use.");
-
+            BindingResult result, Model model, RedirectAttributes redirect) {
+        productService.validate(form, result, null);
         if (result.hasErrors()) {
             addDropdownLists(model);
             return "form";
         }
-
-        Item item = new Item();
-        item.setName(form.getName().trim());
-        item.setDescription(form.getDescription());
-        item.setBrand(brand);
-        item.setCategory(category);
-        item.setPetType(petType);
-        itemRepo.save(item);
-
-        ItemVariant variant = new ItemVariant();
-        variant.setItem(item);
-        variant.setSku(form.getSku());
-        variant.setSize(form.getSize().trim());
-        variant.setFlavour(form.getFlavour() == null || form.getFlavour().isBlank() ? null : form.getFlavour().trim());
-        variant.setBarcode(form.getBarcode());
-        variant.setUnitPrice(form.getUnitPrice());
-        variantRepo.save(variant);
-
-        for (DistributionCentre dc : carriers) {
-            Inventory inventory = new Inventory();
-            inventory.setVariant(variant);
-            inventory.setDc(dc);
-            inventory.setQuantityOnHand(0);   
-            inventoryRepo.save(inventory);
+        // the database transaction commits before the remote call
+        ItemVariant variant = productService.create(form);
+        redirect.addFlashAttribute("success", "Product saved.");
+        if (!stockSync.created(variant)) {
+            redirect.addFlashAttribute("warning",
+                    "Stock records could not be sent to the inventory service. An admin can use Sync on the Inventory page later.");
         }
-
-        redirect.addFlashAttribute("saved", true);
         return "redirect:/products/" + variant.getId();
     }
 
@@ -181,7 +139,7 @@ public class ProductController {
     public String detail(@PathVariable Long id, Model model) {
         ItemVariant variant = variantRepo.findById(id).orElse(null);
         if (variant == null) {
-            return "redirect:/products";
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         model.addAttribute("variant", variant);
         model.addAttribute("stock", inventoryRepo.findByVariantId(id));
