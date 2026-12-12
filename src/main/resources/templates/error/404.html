@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<head th:replace="~{fragments :: head('Page not found')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container py-4">
+  <div class="text-center py-5"><h1>Page not found</h1><p class="lead">The page or product you asked for does not exist.</p><a class="btn btn-dark" th:href="@{/}">Back to home</a></div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

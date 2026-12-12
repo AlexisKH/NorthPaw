@@ -8,18 +8,18 @@ import org.springframework.data.repository.query.Param;
 
 public interface ItemVariantRepository extends JpaRepository<ItemVariant, Long> {
 
-    boolean existsBySku(String sku);
+     boolean existsByItemId(Long itemId);
 
-    boolean existsByBarcode(String barcode);
+     java.util.List<ItemVariant> findByItemId(Long itemId);
 
-    boolean existsBySkuAndIdNot(String sku, Long id);
+     boolean existsBySkuAndIdNot(String sku, Long id);
 
-    boolean existsByBarcodeAndIdNot(String barcode, Long id);
+     boolean existsByBarcodeAndIdNot(String barcode, Long id);
 
-    @Query("SELECT v FROM ItemVariant v WHERE (:brandId IS NULL OR v.item.brand.id = :brandId) "
-         + "AND (:petTypeId IS NULL OR v.item.petType.id = :petTypeId) "
-         + "AND (:q IS NULL OR LOWER(v.item.name) LIKE :q OR LOWER(v.sku) LIKE :q "
-         + "OR LOWER(v.item.brand.name) LIKE :q)")
-    Page<ItemVariant> search(@Param("q") String q, @Param("brandId") Long brandId,
-                             @Param("petTypeId") Long petTypeId, Pageable pageable);
+     @Query("SELECT v FROM ItemVariant v WHERE (:brandId IS NULL OR v.item.brand.id = :brandId) "
+               + "AND (:petTypeId IS NULL OR v.item.petType.id = :petTypeId) "
+               + "AND (:q IS NULL OR LOWER(v.item.name) LIKE :q ESCAPE '!' OR LOWER(v.sku) LIKE :q ESCAPE '!' "
+               + "OR LOWER(v.item.brand.name) LIKE :q ESCAPE '!')")
+     Page<ItemVariant> search(@Param("q") String q, @Param("brandId") Long brandId,
+               @Param("petTypeId") Long petTypeId, Pageable pageable);
 }

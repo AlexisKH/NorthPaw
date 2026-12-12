@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<head th:replace="~{fragments :: head('Inventory')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container py-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="mb-0">Inventory</h1>
+    <form sec:authorize="hasRole('ADMIN')" th:action="@{/inventory/sync}" method="post"
+          onsubmit="return confirm('Sync with the catalogue? Stock records with no matching product are deleted.');">
+      <button class="btn btn-outline-dark" type="submit">Sync with catalogue</button>
+    </form>
+  </div>
+  <div th:replace="~{fragments :: alerts}"></div>
+  <div class="alert alert-danger" role="alert" th:if="${offline}" th:text="${offline}"></div>
+
+  <form method="get" th:action="@{/inventory}" class="row g-2 mb-3">
+    <div class="col-md-4">
+      <select name="dc" class="form-select" aria-label="Distribution centre">
+        <option value="">All centres</option>
+        <option th:each="c : ${centres}" th:value="${c.name}" th:text="${c.name}" th:selected="${c.name == dc}"></option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="status" class="form-select" aria-label="Stock status">
+        <option value="">All statuses</option>
+        <option value="OUT" th:selected="${status == 'OUT'}">Out of stock</option>
+        <option value="LOW" th:selected="${status == 'LOW'}">Low stock</option>
+        <option value="OK" th:selected="${status == 'OK'}">OK</option>
+      </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-dark" type="submit">Filter</button></div>
+  </form>
+
+  <th:block th:if="${summary}">
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3"><div class="card p-3">Units on hand<strong class="fs-3" th:text="${summary.totalUnits()}"></strong></div></div>
+      <div class="col-6 col-md-3"><div class="card p-3">Stock value<strong class="fs-3" th:text="${'$' + #numbers.formatDecimal(summary.totalValue(), 1, 'COMMA', 2, 'POINT')}"></strong></div></div>
+      <div class="col-6 col-md-3"><div class="card p-3">Low stock<strong class="fs-3 text-warning-emphasis" th:text="${summary.lowCount()}"></strong></div></div>
+      <div class="col-6 col-md-3"><div class="card p-3">Out of stock<strong class="fs-3 text-danger" th:text="${summary.outCount()}"></strong></div></div>
+    </div>
+
+    <h2 class="h5">By centre</h2>
+    <div class="table-responsive mb-4">
+      <table class="table">
+        <thead><tr><th>Centre</th><th>Records</th><th>Units</th><th>Value</th><th>Need reorder</th></tr></thead>
+        <tbody>
+          <tr th:each="c : ${summary.centres()}">
+            <td th:text="${c.dcName()}"></td><td th:text="${c.records()}"></td><td th:text="${c.units()}"></td>
+            <td th:text="${'$' + #numbers.formatDecimal(c.value(), 1, 'COMMA', 2, 'POINT')}"></td><td th:text="${c.needsReorder()}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="h5">Stock records (most urgent first)</h2>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Product</th><th>SKU</th><th>Centre</th><th>Status</th><th>Suggested order</th><th>On hand / reorder at</th></tr></thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(summary.items())}"><td colspan="6" class="text-center text-muted">No stock records match.</td></tr>
+          <tr th:each="s : ${summary.items()}">
+            <td th:text="${s.productName()}"></td><td th:text="${s.sku()}"></td><td th:text="${s.dcName()}"></td>
+            <td><span class="badge" th:text="${s.status()}"
+                      th:classappend="${s.status() == 'OUT'} ? 'text-bg-danger' : (${s.status() == 'LOW'} ? 'text-bg-warning' : 'text-bg-success')"></span></td>
+            <td th:text="${s.suggestedOrder() > 0 ? s.suggestedOrder() : '-'}"></td>
+            <td>
+              <form th:action="@{/inventory/{id}(id=${s.id()})}" method="post" class="d-flex gap-1">
+                <input type="number" name="quantity" th:value="${s.quantityOnHand()}" min="0" max="1000000" required class="form-control form-control-sm" style="width:6rem" aria-label="Quantity on hand">
+                <input type="number" name="reorderLevel" th:value="${s.reorderLevel()}" min="0" max="1000000" required class="form-control form-control-sm" style="width:6rem" aria-label="Reorder level">
+                <button class="btn btn-sm btn-dark" type="submit">Save</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </th:block>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

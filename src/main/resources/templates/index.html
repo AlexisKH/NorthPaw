@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
 <head th:replace="~{fragments :: head('Home')}"></head>
 <body>
 <header th:replace="~{fragments :: nav}"></header>
@@ -12,7 +12,7 @@
       from <span th:text="${brandCount}">0</span> brands.
     </p>
     <a class="btn btn-dark me-2" th:href="@{/products}">Shop products</a>
-    <a class="btn btn-outline-dark" th:href="@{/products/new}">Add a product</a>
+    <a sec:authorize="hasAnyRole('ADMIN','STAFF')" class="btn btn-outline-dark" th:href="@{/products/new}">Add a product</a>
   </section>
 
   <section class="mt-5">

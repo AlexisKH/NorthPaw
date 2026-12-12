@@ -27,6 +27,7 @@ public class ProductForm {
     private String sku;
 
     @NotBlank(message = "Size is required (for example 2 kg).")
+    @Size(max = 30, message = "Size must be 30 characters or fewer.")
     private String size;
 
     @Size(max = 50, message = "Flavour must be 50 characters or fewer.")
@@ -39,31 +40,97 @@ public class ProductForm {
     @NotNull(message = "Price is required.")
     @DecimalMin(value = "0.01", message = "Price must be at least $0.01.")
     @DecimalMax(value = "9999.99", message = "Price cannot be more than $9,999.99.")
+    @Digits(integer = 4, fraction = 2, message = "Price can have at most 2 decimal places.")
     private BigDecimal unitPrice;
 
     @NotEmpty(message = "Please choose at least one distribution centre.")
     private List<Long> dcIds;
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-    public Long getBrandId() { return brandId; }
-    public void setBrandId(Long brandId) { this.brandId = brandId; }
-    public Long getCategoryId() { return categoryId; }
-    public void setCategoryId(Long categoryId) { this.categoryId = categoryId; }
-    public Long getPetTypeId() { return petTypeId; }
-    public void setPetTypeId(Long petTypeId) { this.petTypeId = petTypeId; }
-    public String getSku() { return sku; }
-    public void setSku(String sku) { this.sku = sku; }
-    public String getSize() { return size; }
-    public void setSize(String size) { this.size = size; }
-    public String getFlavour() { return flavour; }
-    public void setFlavour(String flavour) { this.flavour = flavour; }
-    public String getBarcode() { return barcode; }
-    public void setBarcode(String barcode) { this.barcode = barcode; }
-    public BigDecimal getUnitPrice() { return unitPrice; }
-    public void setUnitPrice(BigDecimal unitPrice) { this.unitPrice = unitPrice; }
-    public List<Long> getDcIds() { return dcIds; }
-    public void setDcIds(List<Long> dcIds) { this.dcIds = dcIds; }
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public Long getBrandId() {
+        return brandId;
+    }
+
+    public void setBrandId(Long brandId) {
+        this.brandId = brandId;
+    }
+
+    public Long getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(Long categoryId) {
+        this.categoryId = categoryId;
+    }
+
+    public Long getPetTypeId() {
+        return petTypeId;
+    }
+
+    public void setPetTypeId(Long petTypeId) {
+        this.petTypeId = petTypeId;
+    }
+
+    public String getSku() {
+        return sku;
+    }
+
+    public void setSku(String sku) {
+        this.sku = sku;
+    }
+
+    public String getSize() {
+        return size;
+    }
+
+    public void setSize(String size) {
+        this.size = size;
+    }
+
+    public String getFlavour() {
+        return flavour;
+    }
+
+    public void setFlavour(String flavour) {
+        this.flavour = flavour;
+    }
+
+    public String getBarcode() {
+        return barcode;
+    }
+
+    public void setBarcode(String barcode) {
+        this.barcode = barcode;
+    }
+
+    public BigDecimal getUnitPrice() {
+        return unitPrice;
+    }
+
+    public void setUnitPrice(BigDecimal unitPrice) {
+        this.unitPrice = unitPrice;
+    }
+
+    public List<Long> getDcIds() {
+        return dcIds;
+    }
+
+    public void setDcIds(List<Long> dcIds) {
+        this.dcIds = dcIds;
+    }
 }

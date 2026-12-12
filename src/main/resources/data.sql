@@ -43,31 +43,31 @@ INSERT INTO customer (assigned_dc_id, store_name, contact_email, phone, address,
 ((SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Calgary DC'), 'Prairie Paws', 'hello@prairiepaws.example', '403-555-0188', '810 17 Ave SW', 'Calgary', 'AB'),
 ((SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Montreal DC'), 'Le Chien Heureux', 'info@chienheureux.example', '514-555-0107', '55 Rue St-Denis', 'Montreal', 'QC');
 
-INSERT INTO inventory (variant_id, dc_id, quantity_on_hand) VALUES
-((SELECT variant_id FROM item_variant WHERE sku='ORJ-DOG-2KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Toronto DC'), 240),
-((SELECT variant_id FROM item_variant WHERE sku='ORJ-DOG-2KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Calgary DC'), 120),
-((SELECT variant_id FROM item_variant WHERE sku='ORJ-DOG-114KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Toronto DC'), 80),
-((SELECT variant_id FROM item_variant WHERE sku='RC-CAT-15KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Montreal DC'), 150),
-((SELECT variant_id FROM item_variant WHERE sku='RC-CAT-6KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Montreal DC'), 85),
-((SELECT variant_id FROM item_variant WHERE sku='HSD-PUP-7KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Toronto DC'), 60),
-((SELECT variant_id FROM item_variant WHERE sku='KONG-CL-M'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Toronto DC'), 300),
-((SELECT variant_id FROM item_variant WHERE sku='KONG-CL-L'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Calgary DC'), 220),
-((SELECT variant_id FROM item_variant WHERE sku='TET-FLK-62G'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Calgary DC'), 410),
-((SELECT variant_id FROM item_variant WHERE sku='TET-FLK-200G'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Calgary DC'), 120),
-((SELECT variant_id FROM item_variant WHERE sku='OXB-HAY-1KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Toronto DC'), 130),
-((SELECT variant_id FROM item_variant WHERE sku='KAY-PAR-25KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Montreal DC'), 95),
-((SELECT variant_id FROM item_variant WHERE sku='GRN-DOG-340G'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Toronto DC'), 175),
-((SELECT variant_id FROM item_variant WHERE sku='GRN-CAT-130G'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Montreal DC'), 260),
-((SELECT variant_id FROM item_variant WHERE sku='FLV-AC30'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Calgary DC'), 45);
+INSERT INTO inventory (variant_id, dc_id) VALUES
+((SELECT variant_id FROM item_variant WHERE sku='ORJ-DOG-2KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Toronto DC')),
+((SELECT variant_id FROM item_variant WHERE sku='ORJ-DOG-2KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Calgary DC')),
+((SELECT variant_id FROM item_variant WHERE sku='ORJ-DOG-114KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Toronto DC')),
+((SELECT variant_id FROM item_variant WHERE sku='RC-CAT-15KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Montreal DC')),
+((SELECT variant_id FROM item_variant WHERE sku='RC-CAT-6KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Montreal DC')),
+((SELECT variant_id FROM item_variant WHERE sku='HSD-PUP-7KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Toronto DC')),
+((SELECT variant_id FROM item_variant WHERE sku='KONG-CL-M'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Toronto DC')),
+((SELECT variant_id FROM item_variant WHERE sku='KONG-CL-L'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Calgary DC')),
+((SELECT variant_id FROM item_variant WHERE sku='TET-FLK-62G'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Calgary DC')),
+((SELECT variant_id FROM item_variant WHERE sku='TET-FLK-200G'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Calgary DC')),
+((SELECT variant_id FROM item_variant WHERE sku='OXB-HAY-1KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Toronto DC')),
+((SELECT variant_id FROM item_variant WHERE sku='KAY-PAR-25KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Montreal DC')),
+((SELECT variant_id FROM item_variant WHERE sku='GRN-DOG-340G'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Toronto DC')),
+((SELECT variant_id FROM item_variant WHERE sku='GRN-CAT-130G'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Montreal DC')),
+((SELECT variant_id FROM item_variant WHERE sku='FLV-AC30'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Calgary DC'));
 
-INSERT INTO inventory (variant_id, dc_id, quantity_on_hand) VALUES
-((SELECT variant_id FROM item_variant WHERE sku='RC-CAT-15KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Toronto DC'), 90),
-((SELECT variant_id FROM item_variant WHERE sku='GRN-CAT-130G'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Toronto DC'), 110),
-((SELECT variant_id FROM item_variant WHERE sku='TET-FLK-62G'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Toronto DC'), 200),
-((SELECT variant_id FROM item_variant WHERE sku='ORJ-DOG-2KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Montreal DC'), 70),
-((SELECT variant_id FROM item_variant WHERE sku='KONG-CL-M'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Montreal DC'), 140),
-((SELECT variant_id FROM item_variant WHERE sku='GRN-DOG-340G'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Montreal DC'), 95),
-((SELECT variant_id FROM item_variant WHERE sku='TET-FLK-62G'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Montreal DC'), 180),
-((SELECT variant_id FROM item_variant WHERE sku='RC-CAT-6KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Calgary DC'), 40),
-((SELECT variant_id FROM item_variant WHERE sku='GRN-DOG-340G'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Calgary DC'), 100),
-((SELECT variant_id FROM item_variant WHERE sku='OXB-HAY-1KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Calgary DC'), 60);
+INSERT INTO inventory (variant_id, dc_id) VALUES
+((SELECT variant_id FROM item_variant WHERE sku='RC-CAT-15KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Toronto DC')),
+((SELECT variant_id FROM item_variant WHERE sku='GRN-CAT-130G'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Toronto DC')),
+((SELECT variant_id FROM item_variant WHERE sku='TET-FLK-62G'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Toronto DC')),
+((SELECT variant_id FROM item_variant WHERE sku='ORJ-DOG-2KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Montreal DC')),
+((SELECT variant_id FROM item_variant WHERE sku='KONG-CL-M'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Montreal DC')),
+((SELECT variant_id FROM item_variant WHERE sku='GRN-DOG-340G'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Montreal DC')),
+((SELECT variant_id FROM item_variant WHERE sku='TET-FLK-62G'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Montreal DC')),
+((SELECT variant_id FROM item_variant WHERE sku='RC-CAT-6KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Calgary DC')),
+((SELECT variant_id FROM item_variant WHERE sku='GRN-DOG-340G'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Calgary DC')),
+((SELECT variant_id FROM item_variant WHERE sku='OXB-HAY-1KG'), (SELECT dc_id FROM distribution_centre WHERE name='NorthPaw Calgary DC'));

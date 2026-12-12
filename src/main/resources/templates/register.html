@@ -1,55 +1,32 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
 <head th:replace="~{fragments :: head('Register')}"></head>
 <body>
-
 <header th:replace="~{fragments :: nav}"></header>
-
-<main class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-      <div class="card shadow-sm">
-        <div class="card-body p-4">
-          <h1 class="h3 text-center mb-4">Create an Account</h1>
-          <p class="text-center text-muted">Join NorthPaw Distributors</p>
-
-          <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
-
-          <form th:action="@{/register}" method="post">
-
-            <div class="mb-3">
-              <label for="username" class="form-label">Username</label>
-              <input type="text" class="form-control" id="username"
-                     name="username" th:value="${username}" required>
-            </div>
-
-            <div class="mb-3">
-              <label for="password" class="form-label">Password</label>
-              <input type="password" class="form-control" id="password"
-                     name="password" minlength="8" required>
-            </div>
-
-            <div class="mb-3">
-              <label for="confirmPassword" class="form-label">Confirm Password</label>
-              <input type="password" class="form-control" id="confirmPassword"
-                     name="confirmPassword" minlength="8" required>
-            </div>
-
-            <button type="submit" class="btn btn-dark w-100">Register</button>
-
-          </form>
-
-          <p class="text-center mt-3 mb-0">
-            Already have an account?
-            <a th:href="@{/login}">Log in</a>
-          </p>
-        </div>
-      </div>
-    </div>
+<main class="container py-4">
+  <div class="card mx-auto p-4" style="max-width:28rem">
+    <h1 class="h3 text-center mb-4">Create an Account</h1>
+    <form th:action="@{/register}" th:object="${registrationForm}" method="post">
+          <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input type="text" class="form-control" id="username" name="username" th:value="*{username}" minlength="3" maxlength="30" autocomplete="username" required>
+            <div class="text-danger" th:errors="*{username}"></div>
+          </div>
+          <div class="mb-3">
+            <label for="password" class="form-label">Password (8+ characters, a letter and a number)</label>
+            <input type="password" class="form-control" id="password" name="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+            <div class="text-danger" th:errors="*{password}"></div>
+          </div>
+          <div class="mb-3">
+            <label for="confirmPassword" class="form-label">Confirm password</label>
+            <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" minlength="8" maxlength="72" autocomplete="new-password" required>
+            <div class="text-danger" th:errors="*{confirmPassword}"></div>
+          </div>
+      <button type="submit" class="btn btn-dark w-100">Register</button>
+    </form>
+    <p class="text-center mt-3 mb-0">Already have an account? <a th:href="@{/login}">Log in</a></p>
   </div>
 </main>
-
 <footer th:replace="~{fragments :: footer}"></footer>
-
 </body>
 </html>

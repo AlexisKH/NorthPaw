@@ -54,6 +54,7 @@
         <tr><th>Name</th><th>Brand</th><th>Pet</th><th>Category</th><th>Size</th><th>Flavour</th><th>SKU</th><th>Price</th></tr>
       </thead>
       <tbody>
+        <tr th:if="${variants.empty}"><td colspan="8" class="text-center text-muted py-4">No products match. <a th:href="@{/products}">Clear filters</a></td></tr>
         <tr th:each="v : ${variants.content}">
           <td><a th:href="@{/products/{id}(id=${v.id})}" th:text="${v.item.name}">Name</a></td>
           <td th:text="${v.item.brand.name}">Brand</td>
