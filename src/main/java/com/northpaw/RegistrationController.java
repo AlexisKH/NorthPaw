@@ -1,5 +1,7 @@
 package com.northpaw;
 
+import jakarta.validation.Valid;
+import org.springframework.validation.BindingResult;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -19,49 +21,26 @@ public class RegistrationController {
 
     @GetMapping("/register")
     public String showRegistration(Model model) {
-        model.addAttribute("username", "");
+        model.addAttribute("registrationForm", new RegistrationForm());
         return "register";
     }
 
     @PostMapping("/register")
-    public String register(@RequestParam String username,
-            @RequestParam String password,
-            @RequestParam String confirmPassword,
-            Model model) {
-
-        username = username.trim();
-
-        if (username.isBlank() || password.isBlank()) {
-            model.addAttribute("error", "Please fill in all fields.");
-            model.addAttribute("username", username);
+    public String register(@Valid @ModelAttribute("registrationForm") RegistrationForm form,
+            BindingResult result) {
+        // ignore case so nobody can register "Admin" to pose as "admin"
+        if (form.getUsername() != null && userRepository.existsByUsernameIgnoreCase(form.getUsername()))
+            result.rejectValue("username", "duplicate", "That username is already taken.");
+        if (form.getPassword() != null && !form.getPassword().equals(form.getConfirmPassword()))
+            result.rejectValue("confirmPassword", "mismatch", "Passwords do not match.");
+        if (result.hasErrors())
             return "register";
-        }
-
-        if (userRepository.existsByUsername(username)) {
-            model.addAttribute("error", "That username is already taken.");
-            model.addAttribute("username", username);
-            return "register";
-        }
-
-        if (password.length() < 8) {
-            model.addAttribute("error", "Password must be at least 8 characters.");
-            model.addAttribute("username", username);
-            return "register";
-        }
-
-        if (!password.equals(confirmPassword)) {
-            model.addAttribute("error", "Passwords do not match.");
-            model.addAttribute("username", username);
-            return "register";
-        }
 
         AppUser user = new AppUser();
-        user.setUsername(username);
-        user.setPassword(passwordEncoder.encode(password));
+        user.setUsername(form.getUsername());
+        user.setPassword(passwordEncoder.encode(form.getPassword()));
         user.setRole("CUSTOMER");
-
         userRepository.save(user);
-
         return "redirect:/login?registered";
     }
 }

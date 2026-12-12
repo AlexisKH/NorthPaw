@@ -1,124 +1,105 @@
-
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head th:replace="~{fragments :: head('Edit Product')}"></head>
 <body>
-
 <header th:replace="~{fragments :: nav}"></header>
 
-<main class="container py-4">
+<main class="container py-4" style="max-width: 640px;">
+  <h1>Edit Product</h1>
+  <p class="text-muted">Name, description, brand, category and pet type are shared by every size of this product.</p>
 
-    <h1>Edit Product</h1>
-    <p class="text-muted">Update product information and distribution centres.</p>
+  <form th:action="@{/admin/products/edit/{id}(id=${variantId})}" th:object="${productForm}" method="post">
 
-    <form th:action="@{/admin/products/edit/{id}(id=${variantId})}"
-          th:object="${productForm}" method="post">
+    <div class="mb-3">
+      <label for="name" class="form-label">Product name</label>
+      <input id="name" maxlength="100" required type="text" class="form-control" th:field="*{name}">
+      <div class="text-danger" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+    </div>
 
-        <div class="alert alert-danger" th:if="${#fields.hasErrors('*')}">
-            Please correct the errors below.
-        </div>
+    <div class="mb-3">
+      <label for="description" class="form-label">Description</label>
+      <textarea id="description" maxlength="500" rows="3" class="form-control" th:field="*{description}"></textarea>
+      <div class="text-danger" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+    </div>
 
-        <div class="mb-3">
-            <label class="form-label">Product Name</label>
-            <input type="text" class="form-control" th:field="*{name}">
-            <div class="text-danger" th:errors="*{name}"></div>
-        </div>
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label for="brandId" class="form-label">Brand</label>
+        <select id="brandId" required class="form-select" th:field="*{brandId}">
+          <option value="">Choose...</option>
+          <option th:each="b : ${brands}" th:value="${b.id}" th:text="${b.name}"></option>
+        </select>
+        <div class="text-danger" th:if="${#fields.hasErrors('brandId')}" th:errors="*{brandId}"></div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <label for="categoryId" class="form-label">Category</label>
+        <select id="categoryId" required class="form-select" th:field="*{categoryId}">
+          <option value="">Choose...</option>
+          <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+        </select>
+        <div class="text-danger" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"></div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <label for="petTypeId" class="form-label">Pet type</label>
+        <select id="petTypeId" required class="form-select" th:field="*{petTypeId}">
+          <option value="">Choose...</option>
+          <option th:each="t : ${petTypes}" th:value="${t.id}" th:text="${t.name}"></option>
+        </select>
+        <div class="text-danger" th:if="${#fields.hasErrors('petTypeId')}" th:errors="*{petTypeId}"></div>
+      </div>
+    </div>
 
-        <div class="mb-3">
-            <label class="form-label">Description</label>
-            <textarea class="form-control" th:field="*{description}"></textarea>
-            <div class="text-danger" th:errors="*{description}"></div>
-        </div>
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label for="sku" class="form-label">SKU</label>
+        <input id="sku" maxlength="20" required type="text" class="form-control" th:field="*{sku}" placeholder="ORJ-DOG-2KG">
+        <div class="text-danger" th:if="${#fields.hasErrors('sku')}" th:errors="*{sku}"></div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <label for="size" class="form-label">Size</label>
+        <input id="size" maxlength="30" required type="text" class="form-control" th:field="*{size}" placeholder="2 kg">
+        <div class="text-danger" th:if="${#fields.hasErrors('size')}" th:errors="*{size}"></div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <label for="flavour" class="form-label">Flavour (optional)</label>
+        <input id="flavour" maxlength="50" type="text" class="form-control" th:field="*{flavour}">
+        <div class="text-danger" th:if="${#fields.hasErrors('flavour')}" th:errors="*{flavour}"></div>
+      </div>
+    </div>
 
-        <div class="mb-3">
-            <label class="form-label">Brand</label>
-            <select class="form-select" th:field="*{brandId}">
-                <option value="">Choose a brand</option>
-                <option th:each="b : ${brands}"
-                        th:value="${b.id}"
-                        th:text="${b.name}"></option>
-            </select>
-            <div class="text-danger" th:errors="*{brandId}"></div>
-        </div>
+    <div class="mb-3">
+      <label for="barcode" class="form-label">Barcode (12 or 13 digits)</label>
+      <input id="barcode" maxlength="13" inputmode="numeric" required type="text" class="form-control" th:field="*{barcode}">
+      <div class="text-danger" th:if="${#fields.hasErrors('barcode')}" th:errors="*{barcode}"></div>
+    </div>
 
-        <div class="mb-3">
-            <label class="form-label">Category</label>
-            <select class="form-select" th:field="*{categoryId}">
-                <option value="">Choose a category</option>
-                <option th:each="c : ${categories}"
-                        th:value="${c.id}"
-                        th:text="${c.name}"></option>
-            </select>
-            <div class="text-danger" th:errors="*{categoryId}"></div>
-        </div>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label for="unitPrice" class="form-label">Price ($)</label>
+        <input id="unitPrice" min="0.01" max="9999.99" required type="number" step="0.01" class="form-control" th:field="*{unitPrice}">
+        <div class="text-danger" th:if="${#fields.hasErrors('unitPrice')}" th:errors="*{unitPrice}"></div>
+      </div>
+    </div>
 
-        <div class="mb-3">
-            <label class="form-label">Pet Type</label>
-            <select class="form-select" th:field="*{petTypeId}">
-                <option value="">Choose a pet type</option>
-                <option th:each="p : ${petTypes}"
-                        th:value="${p.id}"
-                        th:text="${p.name}"></option>
-            </select>
-            <div class="text-danger" th:errors="*{petTypeId}"></div>
-        </div>
+    <fieldset class="mb-3">
+      <legend class="form-label fs-6">Carried by distribution centres (choose one or more)</legend>
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="allDcs"
+               onclick="document.querySelectorAll('.dc-box').forEach(function (b) { b.checked = document.getElementById('allDcs').checked; })">
+        <label class="form-check-label fw-bold" for="allDcs">Select all</label>
+      </div>
+      <div class="form-check" th:each="d : ${centres}">
+        <input class="form-check-input dc-box" type="checkbox" th:field="*{dcIds}" th:value="${d.id}">
+        <label class="form-check-label" th:for="${#ids.prev('dcIds')}" th:text="${d.name + ' (' + d.city + ', ' + d.province + ')'}">DC</label>
+      </div>
+      <div class="text-danger" th:if="${#fields.hasErrors('dcIds')}" th:errors="*{dcIds}"></div>
+    </fieldset>
 
-        <hr>
-        <h4>Variant Information</h4>
-
-        <div class="mb-3">
-            <label class="form-label">SKU</label>
-            <input type="text" class="form-control" th:field="*{sku}">
-            <div class="text-danger" th:errors="*{sku}"></div>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Size</label>
-            <input type="text" class="form-control" th:field="*{size}">
-            <div class="text-danger" th:errors="*{size}"></div>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Flavour</label>
-            <input type="text" class="form-control" th:field="*{flavour}">
-            <div class="text-danger" th:errors="*{flavour}"></div>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Barcode</label>
-            <input type="text" class="form-control" th:field="*{barcode}">
-            <div class="text-danger" th:errors="*{barcode}"></div>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Price</label>
-            <input type="number" step="0.01" class="form-control" th:field="*{unitPrice}">
-            <div class="text-danger" th:errors="*{unitPrice}"></div>
-        </div>
-
-        <hr>
-        <h4>Distribution Centres</h4>
-
-        <div class="mb-2" th:each="dc : ${centres}">
-            <input type="checkbox"
-                   class="form-check-input"
-                   th:field="*{dcIds}"
-                   th:value="${dc.id}">
-            <label class="form-check-label"
-                   th:for="${#ids.prev('dcIds')}"
-                   th:text="${dc.name}"></label>
-        </div>
-
-        <div class="text-danger" th:errors="*{dcIds}"></div>
-
-        <button type="submit" class="btn btn-dark mt-3">Save Changes</button>
-        <a th:href="@{/admin}" class="btn btn-secondary mt-3">Cancel</a>
-
-    </form>
-
+    <button type="submit" class="btn btn-dark">Save Changes</button>
+    <a class="btn btn-secondary" th:href="@{/admin}">Cancel</a>
+  </form>
 </main>
 
 <footer th:replace="~{fragments :: footer}"></footer>
-
 </body>
 </html>
